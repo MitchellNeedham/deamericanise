@@ -1,7 +1,7 @@
 import { applyChanges } from './engine/apply.js';
 import { detectAmerican } from './engine/detect.js';
 import { resolveOptions } from './config.js';
-import { lexerFor, PROSE_EXTENSIONS } from './lexers/index.js';
+import { fileType, lexerFor, PROSE_EXTENSIONS } from './lexers/index.js';
 import { changesInSource, commentTexts } from './lexers/join.js';
 import { deamericanise, findChanges } from './transform.js';
 import type { Change, Options, Result, Syntax } from './types.js';
@@ -98,8 +98,7 @@ export function deamericaniseFile(filename: string, source: string, options: Cod
     if (isProseLanguage(options.language)) return deamericaniseProse(source, options.language, options);
     return deamericaniseCode(source, options);
   }
-  const extension = filename.split('.').pop()?.toLowerCase() ?? '';
-  const isProse = PROSE_EXTENSIONS.has(extension) || !lexerFor(filename);
-  if (isProse) return deamericaniseProse(source, extension, options);
-  return deamericaniseCode(source, { ...options, language: filename });
+  const { extension, lexer } = fileType(filename);
+  if (!lexer || PROSE_EXTENSIONS.has(extension)) return deamericaniseProse(source, extension, options);
+  return deamericaniseCode(source, { ...options, language: lexer.id });
 }

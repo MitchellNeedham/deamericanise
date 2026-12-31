@@ -229,6 +229,26 @@ describe('choosing which files to read', () => {
     expect(stderr()).toContain('--language md');
   });
 
+  it('skips a language name as a file but honours it as an explicit language', async () => {
+    const source = '# set the color\necho gray\n';
+    const path = withFile('shell', source);
+    expect(await main(['--write', path])).toBe(0);
+    expect(stderr()).toContain(`skipping ${path}`);
+    expect(readFileSync(path, 'utf8')).toBe(source);
+
+    expect(await main(['--write', '--language', 'shell', path])).toBe(0);
+    expect(readFileSync(path, 'utf8')).toBe('# set the colour\necho gray\n');
+  });
+
+  it('walks past bare language names while still reading known filenames', async () => {
+    const source = '# set the color\necho gray\n';
+    const directory = withDirectory({ ruby: source, Dockerfile: source });
+    expect(await main(['--write', directory])).toBe(0);
+    expect(readFileSync(join(directory, 'ruby'), 'utf8')).toBe(source);
+    expect(readFileSync(join(directory, 'Dockerfile'), 'utf8')).toBe('# set the colour\necho gray\n');
+    expect(stderr()).toBe('');
+  });
+
   it('never writes a skipped file', async () => {
     const path = withFile('settings.json', json);
     expect(await main(['--write', path])).toBe(0);

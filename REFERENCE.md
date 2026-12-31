@@ -1294,6 +1294,11 @@ Indented lines in a comment are prose.
 `shell`, `golang`, `c++` and `Dockerfile` all resolve. `languageNames()` lists the lot,
 and `--list-languages` prints them with the prose types added.
 
+When choosing a lexer from a path, the CLI and `deamericaniseFile` look only at a
+recognised filename such as `Dockerfile` or an extension such as `.sh`. A file named
+`shell` gets the same treatment as `./shell`. The CLI skips it and the library reads
+it as prose. Use `--language shell` or `{ language: 'shell' }` to read just the comments.
+
 ### Commented-out code
 
 Select a file, press ctrl+/, and every line becomes a comment. Rewriting the words in

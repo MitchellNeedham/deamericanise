@@ -259,6 +259,21 @@ describe('a comment that ends on an initialism', () => {
 });
 
 describe('picking the handler from a filename', () => {
+  it.each(['shell', 'ruby', 'python', 'sh'])('treats a file called %s as prose wherever it lives', (name) => {
+    const source = '# set the color\necho gray\n';
+    for (const path of [name, `./${name}`, `src.v1/${name}`, `src\\${name}`]) {
+      expect(deamericaniseFile(path, source).text).toBe('# set the colour\necho grey\n');
+    }
+    expect(deamericaniseFile(name, source, { language: name }).text).toBe('# set the colour\necho gray\n');
+  });
+
+  it.each(['Dockerfile', 'Makefile', '.gitignore', '.env', 'script.SH'])('still recognises %s by name or extension', (name) => {
+    const source = '# the color\ngray\n';
+    for (const path of [name, `src/${name}`, `src\\${name}`]) {
+      expect(deamericaniseFile(path, source).text).toBe('# the colour\ngray\n');
+    }
+  });
+
   it.each`
     filename            | source                    | expected
     ${'a.ts'}           | ${'// color'}             | ${'// colour'}

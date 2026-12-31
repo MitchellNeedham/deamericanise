@@ -172,6 +172,14 @@ for (const lexer of LEXERS) {
 /** Extensions handled as prose rather than as source with comments in it. */
 export const PROSE_EXTENSIONS = new Set(['md', 'markdown', 'mdx', 'txt', 'text', 'rst', 'adoc', 'org']);
 
+/** A path supplies a known filename or an extension. Language names belong to explicit options. */
+export function fileType(path: string): { extension: string; lexer?: LexerSpec } {
+  const name = path.split(/[\\/]/).pop()!.toLowerCase();
+  const dot = name.lastIndexOf('.');
+  const extension = dot < 0 ? '' : name.slice(dot + 1);
+  return { extension, lexer: BY_FILENAME.get(name) ?? BY_EXTENSION.get(extension) };
+}
+
 export function lexerFor(nameOrExtension: string): LexerSpec | undefined {
   const cleaned = nameOrExtension.replace(/^\./, '').toLowerCase();
   return (

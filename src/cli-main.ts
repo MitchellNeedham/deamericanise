@@ -3,7 +3,7 @@ import { basename, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 import { CATEGORIES, CONFIDENCES, PRESETS, SYNTAXES, UNIT_KEYS, matchesRuleId, unitKey } from './config.js';
 import { DIALECTS, isDialect } from './dialects/index.js';
-import { PROSE_EXTENSIONS, languageNames, lexerFor } from './lexers/index.js';
+import { PROSE_EXTENSIONS, fileType, languageNames } from './lexers/index.js';
 import { ruleIds } from './rules/catalogue.js';
 import { deamericaniseFile, isKnownLanguage } from './code.js';
 import type { Category, Change, Confidence, Dialect, Options, Preset, Precision, Syntax } from './types.js';
@@ -96,8 +96,8 @@ function list(value: string | undefined): string[] {
 /** Whether a file has a lexer or reads as prose, from its name alone. */
 function isKnownFile(path: string): boolean {
   const name = basename(path).toLowerCase();
-  const extension = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1) : '';
-  return Boolean(lexerFor(name)) || PROSE_EXTENSIONS.has(extension) || PROSE_FILENAMES.has(name);
+  const { extension, lexer } = fileType(name);
+  return Boolean(lexer) || PROSE_EXTENSIONS.has(extension) || PROSE_FILENAMES.has(name);
 }
 
 function walk(path: string, into: string[]): void {
